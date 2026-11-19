@@ -37,7 +37,7 @@ fa-chatty      "very loud"            fan screaming
 Rule of the ward: examine before you treat.
 ```
 
-A colleague who left last week ran the pieces of the polls application on this box as Docker containers, and wrote nothing down. The staging smoke test is red. You will not read any code: you have the Docker CLI, a ward full of containers in different states, and one rule: **find out before you fix**.
+Priya, your team lead, has put the dev box on your board: *"Somebody ran the pieces of the polls application here as Docker containers and nobody wrote anything down. I have no time to look. The staging smoke test is red: find out what is going on and fix it."* The staging smoke test is red. You will not read any code: you have the Docker CLI, a ward full of containers in different states, and one rule: **find out before you fix**.
 
 > [!IMPORTANT]
 > **Your mission**
@@ -108,7 +108,7 @@ Fix them one at a time and test each one before you move on. `./verify.sh` shows
 
 ### 2.4 The noisy neighbour
 
-`fa-chatty` prints a line as fast as it can. Find it with `docker stats`, look at its logs with `--tail`, and stop it. Do **not** just leave it stopped: the colleague meant it to be a worker. Remove it and start a new container called `fa-worker` (any small image, for example `alpine:3.20 sleep 86400`) that behaves like a good citizen:
+`fa-chatty` prints a line as fast as it can. Find it with `docker stats`, look at its logs with `--tail`, and stop it. Do **not** just leave it stopped: whoever started it meant it to be a worker. Remove it and start a new container called `fa-worker` (any small image, for example `alpine:3.20 sleep 86400`) that behaves like a good citizen:
 
 | Setting | Requirement | Flag |
 |---------|-------------|------|
