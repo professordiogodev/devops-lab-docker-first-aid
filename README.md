@@ -52,6 +52,9 @@ Priya, your team lead, has put the dev box on your board: *"Somebody ran the pie
 
 ## Admission - Set the scene
 
+> [!IMPORTANT]
+> **Clear port 8080 first.** The lab uses port 8080, and the lesson's practice containers (`web`, `my-nginx`) may still hold it. Run `docker ps`: if anything shows `8080->`, remove it with `docker rm -f NAME` (only your own practice containers, never one you do not recognise). If you skip this, `setup.sh` fails and the lab's own "who holds the port" puzzle becomes confusing.
+
 Fork this repository, clone your fork, and run:
 
 ```bash
