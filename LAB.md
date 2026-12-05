@@ -51,7 +51,11 @@ Do not change anything yet. Answer from what you see.
 
 > **Predict** Run `docker inspect -f '{{.RestartCount}}' fa-crashloop`, wait a minute, run it again. Will the number change? By how much? Write your guess down, then check.
 
-Write what you learn in `notes.md` as you go (one line per container).
+Write what you learn in `notes.md` as you go, one line per container in exactly this shape (the checker reads it: a dash, the container name, a colon, then a real sentence of at least 20 characters):
+
+```text
+- fa-db: exited because ... so I ...
+```
 
 ---
 
@@ -63,17 +67,40 @@ Fix them one at a time and test each one before you move on. `./verify.sh` shows
 
 `fa-db` is `Exited`. The logs tell you exactly why. Docker containers are cheap to recreate: remove it and run it again with what it needs. Find in the logs which environment variable is required (`-e NAME=value`).
 
+<details>
+<summary>Show the shape of the command</summary>
+
+You remove the broken container and run it again with the missing variable (the logs name it: Postgres refuses to start without a password). The image is the same as before; `docker inspect fa-db` shows it under `Config.Image` if you want to check, and the labels the lab uses are under `Config.Labels`:
+
+```bash
+docker rm -f fa-db
+docker run -d --name fa-db --label lab=docker-first-aid -e POSTGRES_PASSWORD=some-password postgres:16-alpine
+```
+
+The same pattern (`docker rm -f NAME`, then `docker run -d --name NAME --label lab=docker-first-aid ...`) is how you fix every container below. Keep the label on each new one: it is how teardown finds them.
+
+</details>
+
 > **Checkpoint** `docker exec fa-db pg_isready -U postgres` says `accepting connections`.
 
 ### 2.2 The website that cannot start
 
 `fa-web` is `Created` (it was never able to start). Try `docker start fa-web` and read the error. Then find out **who** holds the port (`docker ps`, `docker port <name>`), decide whether it is safe to remove, and bring the new site up on port **8080** under the same name `fa-web`.
 
+<details>
+<summary>Show how to find who holds port 8080 and what a new site looks like</summary>
+
+`docker ps` shows a second container, `fa-old-web`, publishing `0.0.0.0:8080->80/tcp`: that is who holds the port. It carries the `fa-` prefix and the lab label, so it is safe to remove (`docker rm -f fa-old-web`). Your `fa-web` was never broken itself: once the port is free, `docker start fa-web` brings it up. Read `docker logs fa-web` and the error from your first `docker start` to see what the port conflict looked like.
+
+</details>
+
 > **Checkpoint** `curl localhost:8080` prints `NEW SITE`. (A container's published port is a host resource: only one process can have it.)
 
 ### 2.3 The worker that restarts forever
 
-`fa-crashloop` is stuck in a loop because of a `--restart always` policy. Read its logs. The fix is a configuration value it never received. Recreate it (same name) with the missing environment variable pointing at the database container: the value is the **name** `fa-db`.
+`fa-crashloop` is stuck in a loop because of a `--restart always` policy. Read its logs. The fix is a configuration value it never received. Recreate it (same name) with the missing environment variable pointing at the database container: the value is the **name** `fa-db`. (`docker inspect -f '{{.Config.Cmd}}' fa-crashloop` and `docker inspect -f '{{.Config.Image}}' fa-crashloop` give you the command and image to reuse; the variable's name is in its logs. Remember `--label lab=docker-first-aid`.)
+
+The variable is `DB_HOST`. The worker only *reads* it and prints "connected to ...": real name-based networking between containers is Day 3's lesson.
 
 > **Think** Docker restarted this container hundreds of times and never complained. What would you have seen on a monitoring dashboard? Why is a restart policy a *safety net* and not a *fix*?
 
