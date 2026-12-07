@@ -61,6 +61,8 @@ Fork this repository, clone your fork, and run:
 ./setup.sh
 ```
 
+Run it **without** `sudo`.
+
 It pulls a few small images and starts the broken containers, all named `fa-...` and labelled `lab=docker-first-aid`. Read the table it prints, then forget it: you will look for yourself.
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>

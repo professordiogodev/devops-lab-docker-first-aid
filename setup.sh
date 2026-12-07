@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the broken dev box. Run:  ./setup.sh   (no sudo needed, only a working `docker`)
 set -uo pipefail
+if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ]; then echo "Run this without sudo: ./setup.sh (with sudo, the files it creates belong to root). If Docker says permission denied: sudo usermod -aG docker \$USER, then log in again." >&2; exit 1; fi
 cd "$(dirname "$0")"
 command -v docker >/dev/null || { echo "docker is not installed or not on PATH"; exit 1; }
 docker info >/dev/null 2>&1 || { echo "Docker is not running (or your user may not use it). Start Docker and try again."; exit 1; }
