@@ -25,7 +25,7 @@
 
 ## 🎬 The situation
 
-<p align="center"><img src="assets/gifs/situation.gif?v=eeeea8fd" width="300" alt="Containers in different states: running, exited, restarting"></p>
+<p align="center"><img src="assets/gifs/situation.gif?v=f47ca06a" width="300" alt="Containers in different states: running, exited, restarting"></p>
 
 ```text
 TRIAGE BOARD - the shared dev box              17:00, you are the only one left
